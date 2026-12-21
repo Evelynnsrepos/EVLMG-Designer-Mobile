@@ -2,7 +2,9 @@
 
 Started 2026-11-08 against desktop **v0.25.1**. Points marked *(guess)* are from platform knowledge, not tested on a device.
 
-## 1. The choice: Tauri 2 native app, sharing the desktop's code
+## 1. The choice: Tauri native app, sharing the desktop's code
+
+Since 2026-12-21 both apps are on Tauri 3 (see MOBILE-TOOLS.md); the text below was written for Tauri 2.
 
 Goal from Evelynn: a full-featured iOS and Android app, as its own project, fully compatible with the desktop
 (projects open both ways), with peer-to-peer collaboration and the server link working.

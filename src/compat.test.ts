@@ -91,6 +91,30 @@ describe('desktop <-> mobile project files', () => {
     expect(await getFs().readBinary(await getFs().join(root, file))).toEqual(image)
   })
 
+  it('keeps the tools and fields added up to desktop 0.36 (Tauri 3 line)', async () => {
+    setFs(new MemoryFs())
+    const tools = ['sketch', 'vector', 'material', 'texture-paint', 'status-effects', 'relationships', 'live-ops', 'behaviour'] as const
+    const p = await createProject({ name: 'New tools', description: '', components: [...tools] })
+    // Shapes only matter as far as both apps must keep them: every field comes back exactly as written.
+    const docs: Record<string, [string, unknown]> = {
+      sketch: ['s1', { layers: [], paperColor: '#f4ecd8', paperBlur: false }],
+      vector: ['symbols', { symbols: [{ id: 'sym1', name: 'Coin', width: 32, height: 32, nodes: [] }] }],
+      material: ['m1', { nodes: [{ id: 'n1', kind: 'noise', params: { scale: 4 } }], links: [] }],
+      'texture-paint': ['t1', { model: 'assets/files/a.glb', layers: [] }],
+      'status-effects': ['effects', { effects: [{ id: 'burn', name: 'Burn', stacks: 3 }], reactions: [] }],
+      relationships: ['rel', { people: [], links: [{ from: 'a', to: 'b', value: -20 }] }],
+      'live-ops': ['plan', { events: [{ id: 'e1', name: 'Winter', start: '2026-12-21' }] }],
+      behaviour: ['b1', { states: [{ id: 'idle' }], transitions: [], variables: [] }],
+    }
+    for (const [type, [id, doc]] of Object.entries(docs)) await writeDocument(p.root, type as never, id, doc)
+
+    const back = await openEditExport(await zipProject(p.root), 'Edited on my phone')
+    setFs(new MemoryFs())
+    const root = await importProjectZip(back)
+    expect((await loadProject(root)).meta.enabledComponents).toEqual([...tools])
+    for (const [type, [id, doc]] of Object.entries(docs)) expect(await readDocument(root, type as never, id, () => null)).toEqual(doc)
+  })
+
   it('refuses a project from a newer version instead of damaging it', async () => {
     const zip = zipSync({ 'project.json': strToU8(JSON.stringify({ schemaVersion: SCHEMA_VERSION + 1, data: { name: 'New' } })) })
     setFs(new MemoryFs())
@@ -103,9 +127,12 @@ describe('same code as the desktop', () => {
   it('uses the same dependency versions as the desktop app (run scripts/sync-deps.mjs after bumping desktop/)', () => {
     const desktop = read('../desktop/package.json')
     const mobile = read('../package.json')
-    expect(mobile.dependencies).toEqual(desktop.dependencies)
+    const fromSubmodule = (v: string) => v.replace(/^file:desktop\//, 'file:')
+    expect(Object.fromEntries(Object.entries<string>(mobile.dependencies).map(([k, v]) => [k, fromSubmodule(v)]))).toEqual(desktop.dependencies)
     for (const [name, version] of Object.entries(desktop.devDependencies)) {
-      if (name !== 'oxlint') expect([name, mobile.devDependencies[name]]).toEqual([name, version])
+      // The phone builds use the Tauri 3 command line tool (scripts/sync-deps.mjs), the desktop runs it with npx.
+      if (name === '@tauri-apps/cli') expect(mobile.devDependencies[name]).toBe('3.0.0-alpha.6')
+      else if (name !== 'oxlint') expect([name, mobile.devDependencies[name]]).toEqual([name, version])
     }
   })
 })

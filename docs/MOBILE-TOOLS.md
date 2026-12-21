@@ -143,3 +143,19 @@ Since desktop v0.28.0 (the "integration" release): `meta.palette` (project palet
 `assets/files/` (P2P and server v0.8.0 accept them), and plugin API additions (`SendMenu`, `sendImageTo`,
 `addImageTarget`, `useIntentHandler`, `useAssetUrl`). `src/compat.test.ts` checks that a project with these keeps them
 through the mobile app. v0.29 reworked Pixel Art and v0.30 made drawing faster; both need a touch check on a tablet.
+
+## Desktop v0.36.0-4 + main, and Tauri 3 (2026-12-21)
+
+The submodule follows the desktop's Tauri 3 line (`main` 4264125 = v0.36.0-4 plus the home menu fix). The mobile
+app moved to Tauri 3 with it: same pinned versions as `desktop/src-tauri-alpha/Cargo.toml` (tauri 3.0.0-alpha.6,
+plugins alpha.3/alpha.4, CLI 3.0.0-alpha.6), with the system web view (`tauri-runtime-wry`) instead of CEF.
+
+- Permissions renamed in Tauri 3: `opener:allow-reveal-items-in-dir`; the text-file permissions are gone (the shared
+  code reads and writes text as bytes since 0.36).
+- New desktop commands built here too: Texture Paint (`texpaint_*`, the desktop's `texpaint` crate) and
+  `fs_allow_project`. Updates (`update_*`) and Code Studio (`code_*`) are left out; the shared UI already treats a
+  missing command as "not in this app".
+- `src/compat.test.ts` now also round-trips Material Lab, Texture Paint, Status Effects, Relationships, Live-Ops,
+  Behaviour, Vector symbols and Draw's paper colour.
+- The desktop keeps a few vendored packages (`file:vendor/...`); `scripts/sync-deps.mjs` points them into `desktop/`.
+- Not checked on a device yet: the whole Tauri 3 phone build only builds in CI (Android APK, iOS simulator).

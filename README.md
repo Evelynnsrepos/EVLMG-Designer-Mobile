@@ -22,12 +22,14 @@ programs). Use the desktop app for them.
 ## How it is built
 
 This repo does not copy the desktop code. It has the [desktop repo](https://github.com/Evelynnsrepos/EVLMG-Designer)
-as a git submodule in `desktop/` and builds its code into a native app with Tauri 2:
+as a git submodule in `desktop/` and builds its code into a native app with Tauri 3, like the desktop app. Phones use their own system web view; the
+desktop's bundled Chromium (CEF) does not run on phones. Tauri 3 is still alpha, so every Tauri version is pinned
+(`src-tauri/Cargo.toml`, `@tauri-apps/cli` in `package.json`) and moves together with the desktop's pins:
 
 | Part | Where |
 |---|---|
 | The whole user interface and the project file code | `desktop/src` (imported as `@/…`) |
-| Peer-to-peer collaboration, server link, spell check | `desktop/src-tauri/src/*.rs`, built by `src-tauri/src/lib.rs` |
+| Peer-to-peer collaboration, server link, spell check, Texture Paint core | `desktop/src-tauri/src/*.rs`, built by `src-tauri/src/lib.rs` |
 | Touch helpers and touch CSS | `src/touch.ts`, `src/mobile.css` |
 | Desktop features that can't run on a phone | `src-tauri/src/not_on_mobile.rs` |
 | Compatibility tests | `src/compat.test.ts`, `fixtures/` |
