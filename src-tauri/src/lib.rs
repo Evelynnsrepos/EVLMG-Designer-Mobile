@@ -1,26 +1,34 @@
 //! The phone and tablet app. It builds the desktop app's own Rust files (desktop/ submodule), so peer-to-peer
 //! collaboration, the server link and spell check are the same code as on the desktop, never a copy.
-//! Only what a phone can't do is left out (see `not_on_mobile`).
+//! Only what a phone can't do is left out (see `not_on_mobile`). Tauri 3 with the system web view (wry): the desktop
+//! runs the same Tauri 3 with Chromium (CEF), which phones can't run.
 
 #[path = "../../desktop/src-tauri/src/collab.rs"]
 mod collab;
 #[path = "../../desktop/src-tauri/src/collab_commands.rs"]
 mod collab_commands;
+#[path = "../../desktop/src-tauri/src/scope.rs"]
+mod scope;
 #[path = "../../desktop/src-tauri/src/server_link.rs"]
 mod server_link;
 #[path = "../../desktop/src-tauri/src/spell.rs"]
 mod spell;
+#[path = "../../desktop/src-tauri/src/texpaint_commands.rs"]
+mod texpaint_commands;
 mod not_on_mobile;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
   tauri::Builder::default()
+    .runtime(tauri_runtime_wry::Wry::default())
     .plugin(tauri_plugin_fs::init())
     .plugin(tauri_plugin_dialog::init())
     .plugin(tauri_plugin_opener::init())
     .manage(collab_commands::CollabState::default())
     .manage(server_link::ServerLinks::default())
-    // Same command names as desktop/src-tauri/src/lib.rs, so the desktop UI works unchanged.
+    .manage(texpaint_commands::TexpaintState::default())
+    // Same command names as desktop/src-tauri/src/lib.rs, so the desktop UI works unchanged. Desktop-only commands
+    // that are simply missing here (update_*, code_*) are handled by the UI as "not on this app".
     .invoke_handler(tauri::generate_handler![
       spell::spell_check,
       spell::spell_suggest,
@@ -34,6 +42,13 @@ pub fn run() {
       server_link::server_send,
       server_link::server_send_text,
       server_link::server_close,
+      texpaint_commands::texpaint_load,
+      texpaint_commands::texpaint_unload,
+      texpaint_commands::texpaint_fill,
+      texpaint_commands::texpaint_pick,
+      texpaint_commands::texpaint_bake,
+      texpaint_commands::texpaint_wear,
+      scope::fs_allow_project,
       not_on_mobile::git_run,
       not_on_mobile::git_version,
       not_on_mobile::graphics_mode_get,

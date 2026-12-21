@@ -76,7 +76,7 @@ jobs:
       - run: npx tauri android init --ci && scripts/android-setup.sh
       # Debug build for 64-bit ARM (nearly every phone and tablet since 2017): signed with Android's test key, so it installs on any phone with "install unknown apps" on.
       # shortcut: a store/release build needs our own signing key as a GitHub secret.
-      - run: npx tauri android build --apk --debug --target aarch64 --ci
+      - run: npx tauri android build --apk --debug --target aarch64 --ci --ignore-version-mismatches
       - uses: actions/upload-artifact@v4
         with:
           name: evlmg-designer-android
@@ -103,7 +103,7 @@ jobs:
       - run: npm ci
       - run: npx tauri ios init --ci
       # Simulator build only: installing on a real iPhone/iPad needs an Apple Developer account (99 a year) for signing.
-      - run: npx tauri ios build --target aarch64-sim --debug --ci
+      - run: npx tauri ios build --target aarch64-sim --debug --ci --ignore-version-mismatches
       - uses: actions/upload-artifact@v4
         with:
           name: evlmg-designer-ios-simulator
